@@ -1,0 +1,6 @@
+Name: Omoyeni Joy
+Matric Number: 23CG034134
+Machine Learning Algorithm Used: Random Forest Classifier / Logistic Regression
+Model persistence method used: Joblib
+Live URL of the hosted application: [To be updated]
+GitHub repository link: [To be updated]

@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breast Cancer Prediction System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: #ec4899;
+            --primary-purple: #8b5cf6;
+            --accent-blue: #3b82f6;
+            --safe-green: #10b981;
+            --warning-red: #ef4444;
+            --bg-gradient: linear-gradient(135deg, #fce7f3 0%, #ede9fe 50%, #e0e7ff 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .main-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+        
+        .header .icon-container {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary-pink), var(--primary-purple));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 30px rgba(236, 72, 153, 0.3);
+        }
+        
+        .header .icon-container i {
+            font-size: 2.5rem;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 2.2rem;
+            color: #1f2937;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            color: #6b7280;
+            font-size: 1.1rem;
+        }
+        
+        .disclaimer {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border-left: 4px solid #f59e0b;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            color: #92400e;
+        }
+        
+        .disclaimer i {
+            margin-right: 8px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            color: var(--primary-purple);
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ede9fe;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: var(--primary-pink);
+        }
+        
+        .form-label {
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .form-label small {
+            color: #9ca3af;
+            font-weight: normal;
+        }
+        
+        .form-control {
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 10px 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-pink);
+            box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.1);
+        }
+        
+        .input-group-text {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-right: none;
+            border-radius: 10px 0 0 10px;
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+        
+        .input-group .form-control {
+            border-radius: 0 10px 10px 0;
+        }
+        
+        .btn-predict {
+            background: linear-gradient(135deg, var(--primary-pink), var(--primary-purple));
+            border: none;
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+        }
+        
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(236, 72, 153, 0.3);
+        }
+        
+        .result-card {
+            border-radius: 20px;
+            padding: 35px;
+            text-align: center;
+            display: none;
+        }
+        
+        .result-card.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .result-card.benign {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            border: 2px solid #10b981;
+        }
+        
+        .result-card.malignant {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            border: 2px solid #ef4444;
+        }
+        
+        .result-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+        
+        .result-card.benign .result-icon {
+            color: #059669;
+        }
+        
+        .result-card.malignant .result-icon {
+            color: #dc2626;
+        }
+        
+        .result-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .result-card.benign h3 {
+            color: #065f46;
+        }
+        
+        .result-card.malignant h3 {
+            color: #991b1b;
+        }
+        
+        .confidence-meter {
+            background: rgba(255,255,255,0.7);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        
+        .confidence-bar {
+            height: 20px;
+            border-radius: 10px;
+            background: #e5e7eb;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+        
+        .result-card.benign .confidence-fill {
+            background: linear-gradient(90deg, #10b981, #059669);
+        }
+        
+        .result-card.malignant .confidence-fill {
+            background: linear-gradient(90deg, #f87171, #ef4444);
+        }
+        
+        .probability-display {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+        }
+        
+        .prob-item {
+            text-align: center;
+        }
+        
+        .prob-item .value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .prob-item.benign .value { color: #059669; }
+        .prob-item.malignant .value { color: #dc2626; }
+        
+        .prob-item .label {
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+        
+        .recommendation {
+            background: rgba(255,255,255,0.8);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        .result-card.benign .recommendation {
+            color: #065f46;
+        }
+        
+        .result-card.malignant .recommendation {
+            color: #991b1b;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .feature-group {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .feature-group-title {
+            font-weight: 600;
+            color: var(--primary-purple);
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+        
+        .spinner-border {
+            width: 1.2rem;
+            height: 1.2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.6rem;
+            }
+            
+            .probability-display {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="header">
+            <div class="icon-container">
+                <i class="fas fa-ribbon"></i>
+            </div>
+            <h1>Breast Cancer Prediction System</h1>
+            <p>AI-powered analysis of tumor characteristics for early detection</p>
+        </div>
+        
+        <div class="disclaimer">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>Medical Disclaimer:</strong> This tool is for educational purposes only and should NOT be used as a substitute for professional medical diagnosis. Always consult with qualified healthcare providers for medical advice.
+        </div>
+        
+        <form id="predictionForm">
+            <!-- Mean Features -->
+            <div class="card">
+                <h4 class="section-title"><i class="fas fa-chart-bar"></i> Cell Nucleus - Mean Values</h4>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Radius Mean <small>(avg distance from center)</small></label>
+                        <input type="number" step="0.01" class="form-control" name="radius_mean" 
+                               value="{{ feature_stats.radius_mean.mean if feature_stats else 14.13 }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Texture Mean <small>(std dev of gray-scale)</small></label>
+                        <input type="number" step="0.01" class="form-control" name="texture_mean" 
+                               value="{{ feature_stats.texture_mean.mean if feature_stats else 19.29 }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Perimeter Mean</label>
+                        <input type="number" step="0.01" class="form-control" name="perimeter_mean" 
+                               value="{{ feature_stats.perimeter_mean.mean if feature_stats else 91.97 }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Area Mean</label>
+                        <input type="number" step="0.01" class="form-control" name="area_mean" 
+                               value="{{ feature_stats.area_mean.mean if feature_stats else 654.89 }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Smoothness Mean <small>(local variation)</small></label>
+                        <input type="number" step="0.0001" class="form-control" name="smoothness_mean" 
+                               value="{{ feature_stats.smoothness_mean.mean if feature_stats else 0.0964 }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Compactness Mean</label>
+                        <input type="number" step="0.0001" class="form-control" name="compactness_mean" 
+                               value="{{ feature_stats.compactness_mean.mean if feature_stats else 0.1043 }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Concavity Mean <small>(severity of concave portions)</small></label>
+                        <input type="number" step="0.0001" class="form-control" name="concavity_mean" 
+                               value="{{ feature_stats.concavity_mean.mean if feature_stats else 0.0888 }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Concave Points Mean</label>
+                        <input type="number" step="0.0001" class="form-control" name="concave_points_mean" 
+                               value="{{ feature_stats.concave_points_mean.mean if feature_stats else 0.0489 }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Symmetry Mean</label>
+                        <input type="number" step="0.0001" class="form-control" name="symmetry_mean" 
+                               value="{{ feature_stats.symmetry_mean.mean if feature_stats else 0.1812 }}">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Worst Features -->
+            <div class="card">
+                <h4 class="section-title"><i class="fas fa-chart-line"></i> Cell Nucleus - Worst (Largest) Values</h4>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Radius Worst</label>
+                        <input type="number" step="0.01" class="form-control" name="radius_worst" 
+                               value="{{ feature_stats.radius_worst.mean if feature_stats else 16.27 }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Texture Worst</label>
+                        <input type="number" step="0.01" class="form-control" name="texture_worst" 
+                               value="{{ feature_stats.texture_worst.mean if feature_stats else 25.68 }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Perimeter Worst</label>
+                        <input type="number" step="0.01" class="form-control" name="perimeter_worst" 
+                               value="{{ feature_stats.perimeter_worst.mean if feature_stats else 107.26 }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Area Worst</label>
+                        <input type="number" step="0.01" class="form-control" name="area_worst" 
+                               value="{{ feature_stats.area_worst.mean if feature_stats else 880.58 }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Concavity Worst</label>
+                        <input type="number" step="0.0001" class="form-control" name="concavity_worst" 
+                               value="{{ feature_stats.concavity_worst.mean if feature_stats else 0.2722 }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Concave Points Worst</label>
+                        <input type="number" step="0.0001" class="form-control" name="concave_points_worst" 
+                               value="{{ feature_stats.concave_points_worst.mean if feature_stats else 0.1146 }}">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Submit Button -->
+            <button type="submit" class="btn-predict" id="predictBtn">
+                <i class="fas fa-microscope"></i>
+                <span>Analyze Tumor Characteristics</span>
+            </button>
+        </form>
+        
+        <!-- Result Display -->
+        <div class="result-card" id="resultCard">
+            <div class="result-icon" id="resultIcon"></div>
+            <h3 id="resultTitle"></h3>
+            <div id="riskLevel" style="font-size: 1.2rem; margin-bottom: 15px;"></div>
+            
+            <div class="probability-display">
+                <div class="prob-item benign">
+                    <div class="value" id="benignProb">0%</div>
+                    <div class="label">Benign Probability</div>
+                </div>
+                <div class="prob-item malignant">
+                    <div class="value" id="malignantProb">0%</div>
+                    <div class="label">Malignant Probability</div>
+                </div>
+            </div>
+            
+            <div class="confidence-meter">
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Prediction Confidence</span>
+                    <span id="confidenceText">0%</span>
+                </div>
+                <div class="confidence-bar">
+                    <div class="confidence-fill" id="confidenceFill" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <div class="recommendation" id="recommendation"></div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('predictBtn');
+            const resultCard = document.getElementById('resultCard');
+            
+            // Show loading state
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border" role="status"></span> Analyzing...';
+            
+            try {
+                const formData = new FormData(this);
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const resultIcon = document.getElementById('resultIcon');
+                    const resultTitle = document.getElementById('resultTitle');
+                    const riskLevel = document.getElementById('riskLevel');
+                    const benignProb = document.getElementById('benignProb');
+                    const malignantProb = document.getElementById('malignantProb');
+                    const confidenceText = document.getElementById('confidenceText');
+                    const confidenceFill = document.getElementById('confidenceFill');
+                    const recommendation = document.getElementById('recommendation');
+                    
+                    if (data.is_benign) {
+                        resultCard.className = 'result-card benign show';
+                        resultIcon.innerHTML = '<i class="fas fa-check-circle"></i>';
+                        resultTitle.textContent = 'Benign Tumor Detected';
+                        riskLevel.innerHTML = '<span style="color: #059669;"><i class="fas fa-shield-alt"></i> ' + data.risk_level + '</span>';
+                    } else {
+                        resultCard.className = 'result-card malignant show';
+                        resultIcon.innerHTML = '<i class="fas fa-exclamation-circle"></i>';
+                        resultTitle.textContent = 'Malignant Tumor Detected';
+                        riskLevel.innerHTML = '<span style="color: #dc2626;"><i class="fas fa-exclamation-triangle"></i> ' + data.risk_level + '</span>';
+                    }
+                    
+                    benignProb.textContent = (data.benign_probability * 100).toFixed(1) + '%';
+                    malignantProb.textContent = (data.malignant_probability * 100).toFixed(1) + '%';
+                    confidenceText.textContent = (data.confidence * 100).toFixed(1) + '% (' + data.confidence_desc + ')';
+                    
+                    // Animate confidence bar
+                    setTimeout(() => {
+                        confidenceFill.style.width = (data.confidence * 100) + '%';
+                    }, 100);
+                    
+                    recommendation.innerHTML = '<i class="fas fa-stethoscope"></i> <strong>Recommendation:</strong> ' + data.recommendation;
+                    
+                } else {
+                    resultCard.className = 'result-card malignant show';
+                    document.getElementById('resultIcon').innerHTML = '<i class="fas fa-times-circle"></i>';
+                    document.getElementById('resultTitle').textContent = 'Error';
+                    document.getElementById('recommendation').textContent = data.error;
+                }
+                
+                // Scroll to result
+                resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                
+            } catch (error) {
+                resultCard.className = 'result-card malignant show';
+                document.getElementById('resultIcon').innerHTML = '<i class="fas fa-times-circle"></i>';
+                document.getElementById('resultTitle').textContent = 'Error';
+                document.getElementById('recommendation').textContent = error.message;
+            }
+            
+            // Reset button
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-microscope"></i> <span>Analyze Tumor Characteristics</span>';
+        });
+    </script>
+</body>
+</html>
